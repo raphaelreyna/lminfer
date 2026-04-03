@@ -18,10 +18,19 @@ type rootCommand struct {
 }
 
 func (c *rootCommand) init(cmd *cobra.Command, args []string) error {
-	err := viper.Unmarshal(&c.config)
+	// Viper handles scalar/map fields via mapstructure.
+	err := viper.Unmarshal(c.config)
 	if err != nil {
 		return fmt.Errorf("failed to unmarshal configuration: %w", err)
 	}
+
+	// Providers use confection.TypedConfig which requires YAML's custom
+	// UnmarshalYAML to parse the @type discriminator — viper can't do this.
+	if err := c.config.LoadProviders(configuration.ConfigPath()); err != nil {
+		return fmt.Errorf("failed to load providers: %w", err)
+	}
+
+	c.config.Init()
 
 	err = c.config.Validate()
 	if err != nil {

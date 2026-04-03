@@ -13,49 +13,59 @@ var (
 )
 
 func init() {
-	setConfigPath()
-	setEnv()
 	setDefault()
-	softEnsureConfigFile()
-	readInConfig()
+
+	// 1. Config file (lowest precedence).
+	configPath = findConfigFile()
+	if configPath != "" {
+		viper.SetConfigFile(configPath)
+		readInConfig()
+	}
+
+	// 2. Environment variables override config file values.
+	setEnv()
+
+	// 3. Flag values take final precedence (handled via cobra/viper flag binding).
 }
 
 func ConfigPath() string {
 	return configPath
 }
 
-func setConfigPath() {
-	if x := os.Getenv("LMINFER_CONFIG"); x != "" {
-		configPath = os.Getenv("LMINFER_CONFIG")
-		viper.SetConfigFile(configPath)
-		return
+// findConfigFile searches for a config file in order:
+//  1. Explicit LMINFER_CONFIG env var
+//  2. Current working directory: .lminfer.{yaml,yml}, lminfer.{yaml,yml}
+//  3. User config directory:     .lminfer.{yaml,yml}, lminfer.{yaml,yml}
+func findConfigFile() string {
+	if path := os.Getenv("LMINFER_CONFIG"); path != "" {
+		return path
 	}
 
-	configDir, err := os.UserConfigDir()
-	if err == nil {
-		configPath = configDir + "/lminfer/config.yaml"
-		viper.SetConfigFile(configPath)
-	}
-}
-
-func softEnsureConfigFile() {
-	_, err := os.Stat(configPath)
-	if !os.IsNotExist(err) {
-		return
+	names := []string{
+		".lminfer.yaml", ".lminfer.yml",
+		"lminfer.yaml", "lminfer.yml",
 	}
 
-	dir := filepath.Dir(configPath)
-	if err := os.MkdirAll(dir, 0755); err != nil {
-		return
+	if cwd, err := os.Getwd(); err == nil {
+		for _, name := range names {
+			path := filepath.Join(cwd, name)
+			if _, err := os.Stat(path); err == nil {
+				return path
+			}
+		}
 	}
 
-	file, err := os.Create(configPath)
-	if err != nil {
-		return
+	if configDir, err := os.UserConfigDir(); err == nil {
+		dir := filepath.Join(configDir, "lminfer")
+		for _, name := range names {
+			path := filepath.Join(dir, name)
+			if _, err := os.Stat(path); err == nil {
+				return path
+			}
+		}
 	}
-	defer file.Close()
 
-	viper.WriteConfig()
+	return ""
 }
 
 func setEnv() {

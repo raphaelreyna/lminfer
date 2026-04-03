@@ -3,6 +3,8 @@ package provider
 import (
 	"context"
 	"encoding/json"
+
+	"github.com/raphaelreyna/confection"
 )
 
 type Request struct {
@@ -46,6 +48,7 @@ type Token struct {
 
 // Base — every provider must do this
 type Provider interface {
+	confection.Interface
 	Complete(ctx context.Context, req *Request) (*Response, error)
 }
 

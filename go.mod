@@ -3,10 +3,12 @@ module github.com/raphaelreyna/lminfer
 go 1.25.0
 
 require (
+	github.com/raphaelreyna/confection v0.0.0-20260213064938-644e063aff86
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 	github.com/spf13/viper v1.21.0
 	golang.org/x/term v0.41.0
+	gopkg.in/yaml.v3 v3.0.1
 )
 
 require (
