@@ -3,10 +3,12 @@ package root
 import (
 	"context"
 	"fmt"
+	"os"
 
 	"github.com/raphaelreyna/lminfer/pkg/configuration"
 	"github.com/raphaelreyna/lminfer/pkg/output"
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 )
 
@@ -61,7 +63,6 @@ func ExecuteContext(ctx context.Context) error {
 	var (
 		root rootCommand
 		cmd  = &root.Command
-		err  error
 	)
 
 	root.Use = "lminfer"
@@ -74,6 +75,12 @@ func ExecuteContext(ctx context.Context) error {
 	root.config.Init()
 
 	root.setSubCommands()
+
+	cmd, _, err := root.Find(os.Args[1:])
+	if err == nil && cmd.Use == root.Use && cmd.Flags().Parse(os.Args[1:]) != pflag.ErrHelp {
+		args := append([]string{"infer"}, os.Args[1:]...)
+		root.SetArgs(args)
+	}
 
 	err = root.ExecuteContext(ctx)
 	if err != nil {
