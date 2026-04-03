@@ -106,6 +106,14 @@ func (p *Provider) Complete(ctx context.Context, req *provider.Request) (*provid
 	return p.doChat(ctx, req, nil)
 }
 
+func (p *Provider) CompleteJSON(ctx context.Context, req *provider.Request) (*provider.Response, error) {
+	return p.doChat(ctx, req, json.RawMessage(`{"type":"json_object"}`))
+}
+
+func (p *Provider) CompleteJSONSchema(ctx context.Context, req *provider.Request, schema json.RawMessage) (*provider.Response, error) {
+	return p.doChat(ctx, req, schema)
+}
+
 func (p *Provider) doChat(ctx context.Context, req *provider.Request, format json.RawMessage) (*provider.Response, error) {
 	cr := p.buildChatReq(req, false, format)
 

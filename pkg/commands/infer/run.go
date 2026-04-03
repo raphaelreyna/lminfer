@@ -1,6 +1,7 @@
 package infer
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -55,12 +56,58 @@ func (c *Cmd) RunE(cmd *cobra.Command, args []string) error {
 		Stop:         nil,
 	}
 
-	response, err := prvdr.Complete(ctx, &request)
+	format, _ := cmd.Flags().GetString("format")
+
+	var response *provider.Response
+	switch format {
+	case "json":
+		jf, ok := prvdr.(provider.JSONFormatter)
+		if !ok {
+			return fmt.Errorf("provider '%s' does not support JSON output format", providerName)
+		}
+		response, err = jf.CompleteJSON(ctx, &request)
+	case "":
+		response, err = prvdr.Complete(ctx, &request)
+	default:
+		// Treat as a JSON schema.
+		sf, ok := prvdr.(provider.SchemaFormatter)
+		if !ok {
+			return fmt.Errorf("provider '%s' does not support schema output format", providerName)
+		}
+		response, err = sf.CompleteJSONSchema(ctx, &request, json.RawMessage(format))
+	}
 	if err != nil {
 		return fmt.Errorf("inference failed: %w", err)
 	}
 
-	fmt.Printf("%+v\n", response)
+	output, _ := cmd.Flags().GetString("output")
+	jsonOutput := output == "json" || output == "full"
+
+	if jsonOutput {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		if output == "full" {
+			if err := enc.Encode(response); err != nil {
+				return fmt.Errorf("failed to encode response: %w", err)
+			}
+		} else {
+			// output == "json": just the content as JSON
+			if err := enc.Encode(response.Content); err != nil {
+				return fmt.Errorf("failed to encode response: %w", err)
+			}
+		}
+	} else if format == "json" || json.Valid([]byte(format)) {
+		// Format requested JSON from the LLM; pretty-print the content.
+		var pretty json.RawMessage
+		if err := json.Unmarshal([]byte(response.Content), &pretty); err == nil {
+			out, _ := json.MarshalIndent(pretty, "", "  ")
+			fmt.Println(string(out))
+		} else {
+			fmt.Print(response.Content)
+		}
+	} else {
+		fmt.Print(response.Content)
+	}
 
 	return nil
 }

@@ -11,9 +11,11 @@ import (
 
 // Compile-time interface checks.
 var (
-	_ provider.Provider       = (*Provider)(nil)
-	_ provider.Streamer       = (*Provider)(nil)
-	_ provider.SystemPrompter = (*Provider)(nil)
+	_ provider.Provider        = (*Provider)(nil)
+	_ provider.Streamer        = (*Provider)(nil)
+	_ provider.SystemPrompter  = (*Provider)(nil)
+	_ provider.JSONFormatter   = (*Provider)(nil)
+	_ provider.SchemaFormatter = (*Provider)(nil)
 )
 
 // Factory is the confection factory function for the Azure OpenAI provider.

@@ -13,6 +13,8 @@ func SetFlags(cmd *cobra.Command) {
 
 	fs.StringP("model", "m", "", "model to use for inference (overrides provider config)")
 	fs.StringP("provider", "p", "", "provider to use for inference (overrides config)")
+	fs.StringP("format", "f", "", "output format: 'json' for structured JSON output")
+	fs.StringP("output", "o", "", "response output mode: 'full' for complete response object (default: content only)")
 
 	cobra.AddTemplateFunc("inferFlags", func() *pflag.FlagSet {
 		return fs
