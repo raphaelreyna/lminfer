@@ -36,8 +36,12 @@ type generateResponse struct {
 }
 
 func (p *Provider) buildGenerateReq(req *provider.Request, stream bool, format json.RawMessage) generateRequest {
+	model := p.Model
+	if req.Model != "" {
+		model = req.Model
+	}
 	gr := generateRequest{
-		Model:  p.Model,
+		Model:  model,
 		Prompt: req.Prompt,
 		System: req.SystemPrompt,
 		Stream: stream,

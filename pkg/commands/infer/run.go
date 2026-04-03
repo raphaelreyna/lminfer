@@ -12,7 +12,12 @@ import (
 
 func (c *Cmd) RunE(cmd *cobra.Command, args []string) error {
 	ctx := cmd.Context()
+
 	providerName := c.rootConfig.Provider
+	if flagProvider, _ := cmd.Flags().GetString("provider"); flagProvider != "" {
+		providerName = flagProvider
+	}
+
 	var providerConfig *confection.TypedConfig
 	for _, p := range c.rootConfig.Providers {
 		if p.Name == providerName {
@@ -35,8 +40,10 @@ func (c *Cmd) RunE(cmd *cobra.Command, args []string) error {
 	}
 	input := string(inputBytes)
 
+	model, _ := cmd.Flags().GetString("model")
+
 	request := provider.Request{
-		Model:        "gemma3:1b",
+		Model:        model,
 		Prompt:       input,
 		SystemPrompt: "",
 		MaxTokens:    0,
