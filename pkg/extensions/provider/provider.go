@@ -3,6 +3,7 @@ package provider
 import (
 	"github.com/raphaelreyna/confection"
 	"github.com/raphaelreyna/lminfer/pkg/api/provider"
+	"github.com/raphaelreyna/lminfer/pkg/extensions/provider/azureopenai"
 	"github.com/raphaelreyna/lminfer/pkg/extensions/provider/ollama"
 )
 
@@ -12,4 +13,5 @@ func RegisterExtensions() {
 
 	// Register the extensions.
 	confection.RegisterFactory(nil, "providers.ollama", ollama.Factory)
+	confection.RegisterFactory(nil, "providers.azureopenai", azureopenai.Factory)
 }

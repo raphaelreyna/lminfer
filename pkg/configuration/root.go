@@ -25,6 +25,7 @@ func (s *SubCommands) validate() error {
 
 type Root struct {
 	Provider    string                   `mapstructure:"provider" yaml:"provider"`
+	Model       string                   `mapstructure:"model" yaml:"model"`
 	Providers   []confection.TypedConfig `mapstructure:"-" yaml:"providers"`
 	SubCommands *SubCommands             `mapstructure:"subcommands" yaml:"subcommands"`
 }

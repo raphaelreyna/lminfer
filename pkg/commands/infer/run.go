@@ -41,6 +41,9 @@ func (c *Cmd) RunE(cmd *cobra.Command, args []string) error {
 	input := string(inputBytes)
 
 	model, _ := cmd.Flags().GetString("model")
+	if model == "" {
+		model = c.rootConfig.Model
+	}
 
 	request := provider.Request{
 		Model:        model,
